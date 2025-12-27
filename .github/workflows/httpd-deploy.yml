@@ -1,0 +1,38 @@
+name: HTTPD Docker Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-httpd:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Docker Installed
+        run: docker --version
+
+      - name: Build HTTPD Docker Image
+        run: |
+          docker build -t httpd-github-action .
+
+      - name: Run HTTPD Container
+        run: |
+          docker run -d \
+            --name httpd-container \
+            -p 8080:80 \
+            httpd-github-action
+
+      - name: Wait for Container
+        run: sleep 10
+
+      - name: Verify Deployment
+        run: curl http://localhost:8080
+
+      - name: List Running Containers
+        run: docker ps
+
